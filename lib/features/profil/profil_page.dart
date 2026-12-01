@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/pembaruan_provider.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart';
 import '../../app/theme.dart';
@@ -166,6 +167,7 @@ class _ProfilPageState extends ConsumerState<ProfilPage> {
   Widget build(BuildContext context) {
     final c = context.warna;
     final pengaturan = ref.watch(pengaturanProvider).value ?? Pengaturan.bawaan;
+    final pembaruan = ref.watch(pembaruanProvider);
     final tanggalTercatat =
         ref.watch(tanggalTercatatProvider).value ?? const <String>[];
     final tujuhHari =
@@ -398,6 +400,27 @@ class _ProfilPageState extends ConsumerState<ProfilPage> {
           _BarisProfil(
             judul: 'Pengaturan',
             keterangan: 'Tema, model, ambang, TTA',
+            kanan: pembaruan.adaPembaruan
+                ? Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: c.accent,
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                    ),
+                    child: Text(
+                      'Update',
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: c.onAccent,
+                      ),
+                    ),
+                  )
+                : null,
             onTap: () => Rute.pengaturan(context),
           ),
           _BarisProfil(
@@ -422,7 +445,8 @@ class _ProfilPageState extends ConsumerState<ProfilPage> {
           ),
           const _BarisProfil(
             judul: 'Privasi',
-            keterangan: 'Foto tidak disimpan, tanpa izin internet',
+            keterangan:
+                'Foto diproses luring · internet hanya untuk pembaruan',
           ),
         ],
       ),

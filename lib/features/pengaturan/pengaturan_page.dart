@@ -5,13 +5,17 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/messenger.dart';
+import '../../app/pembaruan_provider.dart';
 import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../core/formatter.dart';
 import '../../domain/model.dart';
+import '../../domain/pembaruan.dart';
 import '../../services/ekspor_csv.dart';
 import '../../services/inferensi_service.dart';
+import '../../services/pembaruan_service.dart';
 import '../../widgets/ikon_svg.dart';
+import '../../widgets/pembaruan_ui.dart';
 import '../../widgets/tombol.dart';
 
 class PengaturanPage extends ConsumerStatefulWidget {
@@ -263,10 +267,46 @@ class _PengaturanPageState extends ConsumerState<PengaturanPage> {
     }
   }
 
+  Future<void> _periksaAtauBukaPembaruan() async {
+    final statusSekarang = ref.read(pembaruanProvider);
+    if (statusSekarang.adaPembaruan) {
+      await tampilkanSheetPembaruan(context);
+      return;
+    }
+    await ref.read(pembaruanProvider.notifier).periksaManual();
+    if (!mounted) return;
+    final sesudah = ref.read(pembaruanProvider);
+    if (sesudah.adaPembaruan) {
+      await tampilkanSheetPembaruan(context);
+      return;
+    }
+    if (sesudah.tahap == TahapPembaruan.terbaru) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Aplikasi sudah menggunakan versi terbaru.'),
+        ),
+      );
+      return;
+    }
+    if (sesudah.tahap == TahapPembaruan.gagal) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            sesudah.pesanGalat ??
+                'Tidak dapat memeriksa pembaruan. Coba lagi.',
+          ),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.warna;
     final pengaturan = ref.watch(pengaturanProvider).value ?? Pengaturan.bawaan;
+    final pembaruan = ref.watch(pembaruanProvider);
+    final versiTampil =
+        pembaruan.infoAplikasi?.versionName ?? versiBawaanAplikasi;
     final ambangTampil = (_ambangSementara ?? pengaturan.ambangKeyakinan).clamp(
       0.30,
       0.90,
@@ -448,6 +488,14 @@ class _PengaturanPageState extends ConsumerState<PengaturanPage> {
               onTap: _mengekspor ? null : _ekspor,
             ),
             _BarisPengaturan(
+              judul: 'Pembaruan aplikasi',
+              keterangan: _keteranganPembaruan(pembaruan, versiTampil),
+              trailing: _trailingPembaruan(context, pembaruan, c),
+              onTap: pembaruan.tahap == TahapPembaruan.memeriksa
+                  ? null
+                  : _periksaAtauBukaPembaruan,
+            ),
+            _BarisPengaturan(
               judul: 'Hapus semua data',
               keterangan: 'Perlu konfirmasi dua kali',
               merusak: true,
@@ -455,7 +503,7 @@ class _PengaturanPageState extends ConsumerState<PengaturanPage> {
             ),
             const SizedBox(height: 24),
             Text(
-              'FoodCal AI v1.0 · berjalan sepenuhnya luring',
+              'FoodCal AI v$versiTampil · inferensi berjalan luring',
               style: TextStyle(
                 fontFamily: 'Poppins',
                 fontSize: 12,
@@ -477,6 +525,52 @@ TextStyle _gayaNilai(FoodCalColors c) {
     color: c.ink,
     fontFeatures: const [FontFeature.tabularFigures()],
   );
+}
+
+String _keteranganPembaruan(StatusPembaruan status, String versiTampil) {
+  if (status.tahap == TahapPembaruan.memeriksa) {
+    return 'Memeriksa pembaruan dari GitHub...';
+  }
+  if (status.adaPembaruan && status.rilisTersedia != null) {
+    return 'Tersedia v${status.rilisTersedia!.versi.label} · ketuk untuk perbarui';
+  }
+  if (status.tahap == TahapPembaruan.terbaru) {
+    return 'Versi terbaru (v$versiTampil)';
+  }
+  return 'Versi v$versiTampil · periksa pembaruan dari GitHub';
+}
+
+Widget _trailingPembaruan(
+  BuildContext context,
+  StatusPembaruan status,
+  FoodCalColors c,
+) {
+  if (status.tahap == TahapPembaruan.memeriksa) {
+    return SizedBox(
+      width: 16,
+      height: 16,
+      child: CircularProgressIndicator(strokeWidth: 2, color: c.inkSoft),
+    );
+  }
+  if (status.adaPembaruan) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: c.accent,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+      ),
+      child: Text(
+        'Update',
+        style: TextStyle(
+          fontFamily: 'Poppins',
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: c.onAccent,
+        ),
+      ),
+    );
+  }
+  return Text('Periksa', style: _gayaNilai(c));
 }
 
 class _PemilihTema extends StatelessWidget {

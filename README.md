@@ -5,7 +5,7 @@
   # FoodCal AI
 
   **Estimasi Kalori & Nutrisi Makanan Cerdas Berbasis On-Device Machine Learning**  
-  *100% Luring · Privasi Terjaga Tanpa Izin Internet · Deteksi Piring Multi-Makanan*
+  *Inferensi 100% Luring · Privasi Terjaga · Deteksi Piring Multi-Makanan · Pembaruan Dalam Aplikasi*
 
   <br/>
 
@@ -13,8 +13,8 @@
   [![Dart](https://img.shields.io/badge/Dart-3.5+-0175C2?style=for-the-badge&logo=dart&logoColor=white)](https://dart.dev)
   [![TensorFlow Lite](https://img.shields.io/badge/TensorFlow_Lite-Edge_AI-FF6F00?style=for-the-badge&logo=tensorflow&logoColor=white)](https://www.tensorflow.org/lite)
   [![SQLite](https://img.shields.io/badge/SQLite-WAL_Mode-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://sqlite.org)
-  [![Tests Status](https://img.shields.io/badge/Tests-72%20Passed-2EA44F?style=for-the-badge&logo=githubactions&logoColor=white)](#pengujian--kualitas-kode)
-  [![Privacy](https://img.shields.io/badge/Privacy-Zero_Internet-D6382F?style=for-the-badge&logo=privateinternetaccess&logoColor=white)](#privasi--keamanan-data)
+  [![Tests Status](https://img.shields.io/badge/Tests-Passed-2EA44F?style=for-the-badge&logo=githubactions&logoColor=white)](#pengujian--kualitas-kode)
+  [![Privacy](https://img.shields.io/badge/Privacy-Offline_Inference-D6382F?style=for-the-badge&logo=privateinternetaccess&logoColor=white)](#privasi--keamanan-data)
 
 </div>
 
@@ -166,7 +166,7 @@ FoodCal AI dilatih khusus mengenali makanan favorit Indonesia serta hidangan int
 Aplikasi ini dibangun dengan komitmen privasi ketat:
 
 > [!IMPORTANT]
-> - **Nol Izin Internet:** Berkas `AndroidManifest.xml` sama sekali tidak memuat `<uses-permission android:name="android.permission.INTERNET"/>`. Tidak ada data yang dapat dikirim keluar dari ponsel.
+> - **Inferensi & Data 100% Luring:** Seluruh pemrosesan gambar, model TFLite, dan riwayat nutrisi berjalan lokal di ponsel. Izin `INTERNET` dan `REQUEST_INSTALL_PACKAGES` hanya digunakan oleh fitur pembaruan dalam aplikasi untuk memeriksa dan mengunduh rilis resmi dari GitHub Releases (`rakasyau/foodcal-ai`).
 > - **Foto Ramah Memori (Ephemeral):** Foto makanan hanya dibaca ke dalam RAM (array `Uint8List`) untuk keperluan inferensi tensor. Begitu hasil kalkulasi nutrisi ditampilkan, objek foto langsung dibersihkan oleh garbage collector tanpa pernah disimpan ke penyimpanan berkas/galeri.
 > - **Penyimpanan Lokal Terenkapsulasi:** Basis data riwayat (`foodcal.db`) disimpan dalam direktori privat aplikasi (`app_flutter/`) yang tidak dapat diakses oleh aplikasi lain pada sistem operasi Android.
 
@@ -255,6 +255,16 @@ flutter build apk --release --split-per-abi
 
 Hasil berkas biner APK akan tersedia di:  
 `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk`
+
+### Pembaruan Dalam Aplikasi & Rilis GitHub
+
+FoodCal AI memeriksa rilis terbaru di `https://api.github.com/repos/rakasyau/foodcal-ai/releases/latest` secara otomatis saat dibuka (atau manual dari **Pengaturan → Pembaruan aplikasi**). Ketika versi baru tersedia, aplikasi menampilkan notifikasi dan tombol **Perbarui** untuk mengunduh APK sesuai arsitektur CPU perangkat (`arm64-v8a`, `armeabi-v7a`, atau `universal`) dan membuka pemasang Android secara langsung.
+
+Untuk menerbitkan rilis baru ke GitHub Releases beserta aset APK dan `SHA256SUMS.txt` setelah memperbarui `version:` di `pubspec.yaml`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tool/rilis_github.ps1 -Catatan "Catatan rilis versi baru"
+```
 
 ---
 

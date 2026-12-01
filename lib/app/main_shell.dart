@@ -4,11 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/formatter.dart';
+import '../domain/pembaruan.dart';
 import '../features/beranda/beranda_page.dart';
 import '../features/catatan/grafik_page.dart';
 import '../features/profil/profil_page.dart';
 import '../services/widget_layar_utama_service.dart';
 import '../widgets/nav_pill.dart';
+import '../widgets/pembaruan_ui.dart';
+import 'pembaruan_provider.dart';
 import 'providers.dart';
 import 'router.dart';
 import 'theme.dart';
@@ -55,6 +58,9 @@ class _MainShellState extends ConsumerState<MainShell>
     WidgetLayarUtamaService.pasangPendengarKamera(_bukaKameraDariWidget);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(_periksaAksiAwalWidget());
+      unawaited(
+        ref.read(pembaruanProvider.notifier).inisialisasiDanCekOtomatis(),
+      );
     });
   }
 
@@ -74,6 +80,9 @@ class _MainShellState extends ConsumerState<MainShell>
       setState(() => _tanggalTerakhir = sekarang);
       segarkanCatatan(ref);
     }
+    unawaited(
+      ref.read(pembaruanProvider.notifier).lanjutkanPasangSetelahResume(),
+    );
   }
 
   Future<void> _periksaAksiAwalWidget() async {
@@ -110,6 +119,20 @@ class _MainShellState extends ConsumerState<MainShell>
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<StatusPembaruan>(pembaruanProvider, (prev, next) {
+      if (next.tahap == TahapPembaruan.tersedia &&
+          next.rilisTersedia != null &&
+          !next.dialogSudahDitampilkan &&
+          !next.pemeriksaanManual) {
+        ref.read(pembaruanProvider.notifier).tandaiDialogDitampilkan();
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            unawaited(tampilkanSheetPembaruan(context));
+          }
+        });
+      }
+    });
+
     final c = context.warna;
     final kurva = CurvedAnimation(
       parent: _kontrolerTab,

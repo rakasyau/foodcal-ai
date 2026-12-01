@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/main_shell.dart';
+import '../../app/pembaruan_provider.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart';
 import '../../app/theme.dart';
@@ -13,6 +14,7 @@ import '../../widgets/cincin_kemajuan.dart';
 import '../../widgets/grafik_kalori.dart';
 import '../../widgets/ikon_svg.dart';
 import '../../widgets/keadaan_kosong.dart';
+import '../../widgets/pembaruan_ui.dart';
 import '../../widgets/pemilih.dart';
 import '../../widgets/tombol.dart';
 
@@ -31,6 +33,7 @@ class _BerandaPageState extends ConsumerState<BerandaPage> {
     final c = context.warna;
     final gelap = context.modeGelap;
     final pengaturan = ref.watch(pengaturanProvider).value ?? Pengaturan.bawaan;
+    final pembaruan = ref.watch(pembaruanProvider);
     final tanggal = tanggalHariIni();
     final rekap =
         ref.watch(rekapHariProvider(tanggal)).value ?? RekapHarian.kosong;
@@ -83,14 +86,42 @@ class _BerandaPageState extends ConsumerState<BerandaPage> {
                 ),
               ),
               const SizedBox(width: 12),
-              TombolLingkaran(
-                ikonGaris: JenisIkon.lonceng,
-                label: 'Pengaturan',
-                latar: c.surface,
-                onPressed: () => Rute.pengaturan(context),
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  TombolLingkaran(
+                    ikonGaris: JenisIkon.lonceng,
+                    label: pembaruan.adaPembaruan
+                        ? 'Pembaruan tersedia'
+                        : 'Pengaturan',
+                    latar: c.surface,
+                    onPressed: pembaruan.adaPembaruan
+                        ? () => tampilkanSheetPembaruan(context)
+                        : () => Rute.pengaturan(context),
+                  ),
+                  if (pembaruan.adaPembaruan)
+                    Positioned(
+                      right: 2,
+                      top: 2,
+                      child: Container(
+                        width: 10,
+                        height: 10,
+                        decoration: BoxDecoration(
+                          color: c.accent,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: c.bg, width: 1.5),
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ],
           ),
+          if (pembaruan.adaPembaruan && !pembaruan.bannerDitutup)
+            Padding(
+              padding: const EdgeInsets.only(top: 14),
+              child: BannerPembaruan(status: pembaruan),
+            ),
           const SizedBox(height: 14),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,

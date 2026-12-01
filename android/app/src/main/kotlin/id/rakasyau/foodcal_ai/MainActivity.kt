@@ -26,6 +26,7 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        PembaruanAndroidBridge.daftarkan(this, flutterEngine)
         val kanal = MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             KANAL_WIDGET,

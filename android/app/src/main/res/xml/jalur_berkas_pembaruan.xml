@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <cache-path
+        name="pembaruan_apk"
+        path="pembaruan/" />
+    <external-cache-path
+        name="pembaruan_apk_eksternal"
+        path="pembaruan/" />
+</paths>

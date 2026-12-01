@@ -1,7 +1,17 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+val berkasKeyProperties = rootProject.file("key.properties")
+val propertiKunciRilis = Properties().apply {
+    if (berkasKeyProperties.exists()) {
+        FileInputStream(berkasKeyProperties).use { load(it) }
+    }
 }
 
 android {
@@ -28,10 +38,24 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (berkasKeyProperties.exists() &&
+            !propertiKunciRilis.getProperty("storeFile").isNullOrBlank()
+        ) {
+            create("release") {
+                storeFile = rootProject.file(propertiKunciRilis.getProperty("storeFile"))
+                storePassword = propertiKunciRilis.getProperty("storePassword")
+                keyAlias = propertiKunciRilis.getProperty("keyAlias")
+                keyPassword = propertiKunciRilis.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // Build rilis memakai kunci debug agar demonstrasi tetap dapat dipasang.
-            signingConfig = signingConfigs.getByName("debug")
+            // Pakai keystore rilis jika tersedia, atau kunci debug agar kompatibel dengan instalasi lokal.
+            signingConfig = signingConfigs.findByName("release")
+                ?: signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
